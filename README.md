@@ -29,11 +29,7 @@ Nach dem Praktikum kannst du:
 
 > Für diese Übung bitte **keinen Pull Request an das ZDD-Originalrepository** öffnen.
 
-Erstellen Sie für Ihre Arbeit einen eigenen Branch, zum Beispiel:
-
-```bash
-git switch -c testing/<github-name>
-```
+Klonen Sie den Fork und nicht das ZDD-Originalrepository.
 
 ## 2. Umgebung und Startertests
 

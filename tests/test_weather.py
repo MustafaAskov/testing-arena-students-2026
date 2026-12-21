@@ -116,6 +116,76 @@ def test_filter_by_temperature_regular_values():
     ]
 
 
+def test_filter_by_temperature_grenzen():
+    messungen = [
+        ("Köln", 600, 14.9),
+        ("Köln", 660, 15.0),
+        ("Köln", 720, 20.0),
+        ("Köln", 780, 20.1),
+    ]
+    ergebnis = filter_by_temperature(messungen, 15.0, 20.0)
+    assert ergebnis == [("Köln", 660, 15.0), ("Köln", 720, 20.0)]
+
+
+def test_filter_by_temperature_gleiche_grenzen():
+    messungen = [("Köln", 600, 10.0), ("Bonn", 720, 18.5)]
+    assert filter_by_temperature(messungen, 18.5, 18.5) == [("Bonn", 720, 18.5)]
+
+
+def test_filter_by_temperature_reihenfolge():
+    messungen = [
+        ("Köln", 900, 19.0),
+        ("Bonn", 600, 16.0),
+        ("Aachen", 720, 18.0),
+    ]
+    ergebnis = filter_by_temperature(messungen, 15.0, 20.0)
+    assert ergebnis == [
+        ("Köln", 900, 19.0),
+        ("Bonn", 600, 16.0),
+        ("Aachen", 720, 18.0),
+    ]
+
+
+def test_filter_by_temperature_doppelte_messungen():
+    messungen = [("Köln", 600, 18.0), ("Köln", 600, 18.0)]
+    ergebnis = filter_by_temperature(messungen, 15.0, 20.0)
+    assert ergebnis == [("Köln", 600, 18.0), ("Köln", 600, 18.0)]
+
+
+def test_filter_by_temperature_kein_treffer():
+    messungen = [("Köln", 600, 10.0)]
+    assert filter_by_temperature(messungen, 15.0, 20.0) == []
+
+
+def test_filter_by_temperature_leere_liste():
+    assert filter_by_temperature([], 15.0, 20.0) == []
+
+
+def test_filter_by_temperature_lower_groesser_als_upper():
+    messungen = [("Köln", 600, 18.0)]
+    with pytest.raises(ValueError):
+        filter_by_temperature(messungen, 20.0, 15.0)
+
+
+def test_filter_by_temperature_lower_groesser_als_upper_leere_liste():
+    with pytest.raises(ValueError):
+        filter_by_temperature([], 20.0, 15.0)
+
+
+def test_filter_by_temperature_eingabe_unveraendert():
+    messungen = [("Köln", 600, 10.0), ("Bonn", 720, 18.0)]
+    kopie = list(messungen)
+    filter_by_temperature(messungen, 15.0, 20.0)
+    assert messungen == kopie
+
+
+def test_filter_by_temperature_neue_liste():
+    messungen = [("Köln", 600, 18.0), ("Bonn", 720, 19.0)]
+    ergebnis = filter_by_temperature(messungen, 15.0, 20.0)
+    assert ergebnis == messungen
+    assert ergebnis is not messungen
+
+
 def test_average_temperature_regular_values():
     measurements = [
         ("Köln", 600, 10.0),

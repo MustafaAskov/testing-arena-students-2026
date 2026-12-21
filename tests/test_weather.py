@@ -195,6 +195,62 @@ def test_average_temperature_regular_values():
     assert average_temperature(measurements, "Köln") == 15.0
 
 
+def test_average_temperature_mehrere_staedte():
+    messungen = [
+        ("Köln", 600, 10.0),
+        ("Bonn", 660, 40.0),
+        ("Köln", 720, 20.0),
+    ]
+    assert average_temperature(messungen, "Köln") == 15.0
+
+
+def test_average_temperature_eine_messung():
+    messungen = [("Köln", 600, 12.5)]
+    assert average_temperature(messungen, "Köln") == 12.5
+
+
+def test_average_temperature_doppelte_werte():
+    messungen = [
+        ("Köln", 600, 10.0),
+        ("Köln", 600, 10.0),
+        ("Köln", 720, 40.0),
+    ]
+    assert average_temperature(messungen, "Köln") == 20.0
+
+
+def test_average_temperature_negativ():
+    messungen = [("Köln", 600, -10.0), ("Köln", 720, 10.0)]
+    assert average_temperature(messungen, "Köln") == 0.0
+
+
+def test_average_temperature_gross_und_kleinschreibung():
+    messungen = [("Köln", 600, 10.0), ("köln", 720, 30.0)]
+    assert average_temperature(messungen, "Köln") == 10.0
+
+
+def test_average_temperature_aehnlicher_name():
+    messungen = [("Köln", 600, 10.0), ("Köln-Deutz", 720, 30.0)]
+    assert average_temperature(messungen, "Köln") == 10.0
+
+
+def test_average_temperature_stadt_nicht_vorhanden():
+    messungen = [("Köln", 600, 10.0)]
+    with pytest.raises(ValueError):
+        average_temperature(messungen, "Bonn")
+
+
+def test_average_temperature_leere_liste():
+    with pytest.raises(ValueError):
+        average_temperature([], "Köln")
+
+
+def test_average_temperature_eingabe_unveraendert():
+    messungen = [("Köln", 600, 20.0), ("Bonn", 660, 15.0), ("Köln", 720, 10.0)]
+    kopie = list(messungen)
+    average_temperature(messungen, "Köln")
+    assert messungen == kopie
+
+
 def test_hottest_measurement_with_unique_maximum():
     measurements = [
         ("Köln", 600, 10.0),

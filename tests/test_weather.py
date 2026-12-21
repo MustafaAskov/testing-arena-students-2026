@@ -4,6 +4,8 @@ These tests deliberately cover only ordinary examples. They show how pytest work
 but they are not a sufficient test suite for the specification in SPECIFICATION.md.
 """
 
+import pytest
+
 from weather import (
     average_temperature,
     filter_by_temperature,
@@ -15,6 +17,39 @@ from weather import (
 
 def test_parse_time_regular_time():
     assert parse_time("14:21") == 861
+
+
+@pytest.mark.parametrize("zeit, erwartet", [
+    ("00:00", 0),
+    ("23:59", 1439),
+    ("09:05", 545),
+    ("9:05", 545),
+    ("9:5", 545),
+])
+def test_parse_time_gueltig(zeit, erwartet):
+    assert parse_time(zeit) == erwartet
+
+
+def test_parse_time_stunde_zu_gross():
+    with pytest.raises(ValueError):
+        parse_time("24:00")
+
+
+def test_parse_time_minute_zu_gross():
+    with pytest.raises(ValueError):
+        parse_time("12:60")
+
+
+@pytest.mark.parametrize("zeit", ["-1:30", "12:-1"])
+def test_parse_time_negativ(zeit):
+    with pytest.raises(ValueError):
+        parse_time(zeit)
+
+
+@pytest.mark.parametrize("zeit", ["1230", "12:30:15", "ab:30", "12:cd", "12:", ":30", ""])
+def test_parse_time_falsches_format(zeit):
+    with pytest.raises(ValueError):
+        parse_time(zeit)
 
 
 def test_parse_measurement_regular_line():

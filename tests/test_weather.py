@@ -56,6 +56,54 @@ def test_parse_measurement_regular_line():
     assert parse_measurement("Köln;14:21;21.7") == ("Köln", 861, 21.7)
 
 
+def test_parse_measurement_leerzeichen():
+    assert parse_measurement(" Köln ; 14:21 ; 21.7 ") == ("Köln", 861, 21.7)
+
+
+def test_parse_measurement_leerzeichen_im_namen():
+    assert parse_measurement("Bad Honnef;14:21;21.7") == ("Bad Honnef", 861, 21.7)
+
+
+@pytest.mark.parametrize("text, erwartet", [
+    ("-5.5", -5.5),
+    ("20", 20.0),
+    ("1000", 1000.0),
+])
+def test_parse_measurement_temperatur(text, erwartet):
+    ergebnis = parse_measurement("Köln;14:21;" + text)
+    assert ergebnis == ("Köln", 861, erwartet)
+    assert isinstance(ergebnis[2], float)
+
+
+@pytest.mark.parametrize("zeile", ["", "Köln;14:21", "Köln;14:21;21.7;extra"])
+def test_parse_measurement_falsche_anzahl_felder(zeile):
+    with pytest.raises(ValueError):
+        parse_measurement(zeile)
+
+
+@pytest.mark.parametrize("zeile", [";14:21;21.7", "   ;14:21;21.7"])
+def test_parse_measurement_stadt_leer(zeile):
+    with pytest.raises(ValueError):
+        parse_measurement(zeile)
+
+
+def test_parse_measurement_ungueltige_uhrzeit():
+    with pytest.raises(ValueError):
+        parse_measurement("Köln;24:00;21.7")
+
+
+@pytest.mark.parametrize("zeile", ["Köln;14:21;warm", "Köln;14:21;"])
+def test_parse_measurement_ungueltige_temperatur(zeile):
+    with pytest.raises(ValueError):
+        parse_measurement(zeile)
+
+
+@pytest.mark.parametrize("wert", [None, 42])
+def test_parse_measurement_kein_string(wert):
+    with pytest.raises(ValueError):
+        parse_measurement(wert)
+
+
 def test_filter_by_temperature_regular_values():
     measurements = [
         ("Köln", 600, 10.0),

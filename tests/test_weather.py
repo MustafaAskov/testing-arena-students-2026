@@ -259,3 +259,54 @@ def test_hottest_measurement_with_unique_maximum():
     ]
 
     assert hottest_measurement(measurements) == ("Düsseldorf", 720, 25.0)
+
+
+def test_hottest_measurement_maximum_vorne():
+    messungen = [("Köln", 600, 25.0), ("Bonn", 660, 10.0), ("Aachen", 720, 20.0)]
+    assert hottest_measurement(messungen) == ("Köln", 600, 25.0)
+
+
+def test_hottest_measurement_maximum_hinten():
+    messungen = [("Köln", 600, 10.0), ("Bonn", 660, 20.0), ("Aachen", 720, 25.0)]
+    assert hottest_measurement(messungen) == ("Aachen", 720, 25.0)
+
+
+def test_hottest_measurement_eine_messung():
+    assert hottest_measurement([("Köln", 600, 10.0)]) == ("Köln", 600, 10.0)
+
+
+def test_hottest_measurement_nur_negative_temperaturen():
+    messungen = [("Köln", 600, -10.0), ("Bonn", 660, -2.0), ("Aachen", 720, -5.0)]
+    assert hottest_measurement(messungen) == ("Bonn", 660, -2.0)
+
+
+def test_hottest_measurement_gleichstand_fruehere_uhrzeit_hinten():
+    messungen = [("Köln", 900, 25.0), ("Bonn", 600, 25.0)]
+    assert hottest_measurement(messungen) == ("Bonn", 600, 25.0)
+
+
+def test_hottest_measurement_gleichstand_fruehere_uhrzeit_vorne():
+    messungen = [("Köln", 600, 25.0), ("Bonn", 900, 25.0)]
+    assert hottest_measurement(messungen) == ("Köln", 600, 25.0)
+
+
+def test_hottest_measurement_gleiche_temperatur_und_uhrzeit():
+    messungen = [("Köln", 600, 25.0), ("Bonn", 600, 25.0)]
+    assert hottest_measurement(messungen) == ("Köln", 600, 25.0)
+
+
+def test_hottest_measurement_temperatur_wichtiger_als_uhrzeit():
+    messungen = [("Köln", 900, 25.0), ("Bonn", 600, 20.0)]
+    assert hottest_measurement(messungen) == ("Köln", 900, 25.0)
+
+
+def test_hottest_measurement_leere_liste():
+    with pytest.raises(ValueError):
+        hottest_measurement([])
+
+
+def test_hottest_measurement_eingabe_unveraendert():
+    messungen = [("Köln", 900, 20.0), ("Bonn", 600, 25.0), ("Aachen", 720, 10.0)]
+    kopie = list(messungen)
+    hottest_measurement(messungen)
+    assert messungen == kopie
